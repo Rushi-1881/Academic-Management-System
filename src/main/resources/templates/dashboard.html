@@ -1,0 +1,59 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><title>Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{font-family:Arial;margin:30px;background:#f5f5f5}
+    h1{margin-bottom:10px}
+    .nav a{margin-right:12px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+    .card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px}
+  </style>
+</head>
+<body>
+<h1>Dashboard</h1>
+<div class="nav">
+  <a href="/students">Manage Students</a>
+  <a href="/logout">Logout</a>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Gender Distribution</h3>
+    <canvas id="genderPie"></canvas>
+  </div>
+  <div class="card">
+    <h3>Year-wise Gender Distribution</h3>
+    <canvas id="yearBar"></canvas>
+  </div>
+</div>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+  const genderCounts = /*[[${genderCounts}]]*/ {};
+  const yearGender   = /*[[${yearGender}]]*/ {};
+
+  // Pie: gender
+  const gLabels = Object.keys(genderCounts);
+  const gData   = Object.values(genderCounts);
+  new Chart(document.getElementById('genderPie'), {
+    type: 'pie',
+    data: { labels: gLabels, datasets: [{ data: gData }] }
+  });
+
+  // Bar: year-wise gender
+  const years   = Object.keys(yearGender).sort();
+  const genders = [...new Set([].concat(...Object.values(yearGender).map(m => Object.keys(m))))];
+  const datasets = genders.map(g => ({
+      label: g,
+      data: years.map(y => (yearGender[y] && yearGender[y][g]) ? yearGender[y][g] : 0)
+  }));
+  new Chart(document.getElementById('yearBar'), {
+    type: 'bar',
+    data: { labels: years, datasets }
+  });
+/*]]>*/
+</script>
+</body>
+</html>
